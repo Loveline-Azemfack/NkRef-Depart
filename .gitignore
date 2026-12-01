@@ -1,0 +1,17 @@
+# Le kit : chaque membre le décompresse lui-même (voir le README)
+Kits/
+
+# Ce que la construction produit
+Build/
+.jenga/
+*.exe
+*.dll
+*.pdb
+*.obj
+*.o
+*.a
+*.lib
+
+# Ce que NkRef écrit en tournant
+captures/
+nkref_recents.txt
