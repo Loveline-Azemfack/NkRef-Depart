@@ -33,6 +33,25 @@ est collaborateur. Les lignes de ce dépôt de départ ne comptent pour aucun me
 Build\Bin\Debug-Windows\NkRef\NkRef.exe
 ```
 
+## Sous Linux (Ubuntu 24.04)
+
+Vérifié sous Ubuntu 24.04, avec le clang 18 d'Ubuntu. Les paquets de la machine d'essai :
+
+```bash
+sudo apt install clang lld libx11-dev libxrandr-dev libxext-dev libgl1-mesa-dev
+```
+
+1. NKCode 1.7.1 pour Linux : l'archive `NKCode-linux-x86_64.tar.gz`, sur la même page que pour Windows. Décompresse-la
+   (`tar -xzf NKCode-linux-x86_64.tar.gz`) : tu obtiens un dossier `NKCode/`.
+2. Le kit : l'archive `NKCanvasReseau-1.0.1-linux-x86_64-clang18-libstdcxx-statique.zip`, décompressée dans `Kits/` à
+   la racine du dépôt (`Kits/NKCanvasReseau/`).
+3. À la racine, remplace `~/Outils` par le dossier où tu as décompressé NKCode :
+
+   ```bash
+   ~/Outils/NKCode/tools/jenga build --config Debug
+   ./Build/Bin/Debug-Linux/NkRef/NkRef
+   ```
+
 Glisse des images dans la fenêtre. La molette zoome sous le curseur ; le clic du milieu, ou Espace et glisser, déplace
 la planche ; Ctrl+S enregistre la planche (un fichier `.nkref`), Ctrl+O en ouvre une.
 
