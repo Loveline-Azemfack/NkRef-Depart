@@ -37,4 +37,5 @@ L'observation du travail de l'artiste reste également à organiser.
 
 ## 5. Contributions Git
 
-- Commits personnels : on  peut le  remarquer avec noc comits personnels dans des branches aussi pour l'instant on a aussi dans features/do
+- Commits personnels : on  peut le  remarquer avec noc comits personnels dans des branches aussi pour l'instant on a aussi dans features/docs. comme par exemple:
+`git commit -m "debut de redaction du readme"`, `"redaction de mon journal dans mon matricule.md"`
