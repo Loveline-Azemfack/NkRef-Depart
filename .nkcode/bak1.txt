@@ -66,6 +66,7 @@
 #include "NkRef/NkRefView.h"
 #include "NkRef/NkRefBoard.h"
 #include "NkRef/NkRefFile.h"
+#include "NkRef/NkRefColor.h"
 
 // (01/12/2026) Plus aucune bibliothèque standard dans NkRef : le dépôt de départ du projet de décembre d'AN 2
 // impose « aucune bibliothèque standard, nulle part ». Les trois en-têtes d'avant, gardés pour mémoire :
@@ -557,7 +558,7 @@ NKENTSEU_DEFINE_APP_DATA(([]() {
 using namespace nkref;
 
 int nkmain(const NkEntryState &state) {
-    
+
     (void)state;
 
     NkWindowConfig cfg;
@@ -837,7 +838,7 @@ int nkmain(const NkEntryState &state) {
         }
         return hit;
     };
-    
+
     //MA MODIFICATION PERSONNELLE
     // Récupère la couleur à partir d'une position dans le monde.
     auto sampleColorAtWorld = [&](const math::NkVec2f &world,
@@ -909,7 +910,7 @@ int nkmain(const NkEntryState &state) {
         // Indique que la couleur a été récupérée.
         return true;
     };
-    
+
     //
 
     auto moveSelectionByPixels = [&](float32 dx, float32 dy) {
@@ -1281,7 +1282,7 @@ int nkmain(const NkEntryState &state) {
         }
         return {topMid.x + dir.x * 26.0f, topMid.y + dir.y * 26.0f};
     };
-    
+
 
     //MA MODIFICATION PERSONNELLE
     uint8 pipetteR = 0;
@@ -1289,7 +1290,7 @@ int nkmain(const NkEntryState &state) {
     uint8 pipetteB = 0;
     bool pipetteColorFound = false;
     // Se sont déclarer les variables qui vont conserver la couleur récupérée par la pipette.
-    
+
     //MA MODIFICATION PERSONNELLE 
     auto pipetteHex = [&]() -> NkString {
         char buffer[8];
@@ -1304,7 +1305,7 @@ int nkmain(const NkEntryState &state) {
         return NkString(buffer);
     };
     //
-    
+
     while (running && window.IsOpen()) {
         const float32 dt = clock.Tick().delta;
         const bool spaceDown = events.GetInputState().keyboard.IsKeyPressed(NkKey::NK_SPACE);
@@ -1471,7 +1472,7 @@ int nkmain(const NkEntryState &state) {
                 const float32 px = (float32)mm->GetX(), py = (float32)mm->GetY();
                 mousePix = {px, py};
                 gui.input.mousePos = {px, py};
-                
+
                 //MA MODIFICATION PERSONNELLE
 
                 // Convertit la position de la souris en coordonnées du monde.
@@ -1481,7 +1482,7 @@ int nkmain(const NkEntryState &state) {
                 pipetteColorFound = sampleColorAtWorld(
                     world, pipetteR, pipetteG, pipetteB
                 );
-                
+
                 if (pipetteColorFound) {
                     logger.Info(
                         "[NkRef] Pipette RGB : %u, %u, %u",
@@ -1492,10 +1493,10 @@ int nkmain(const NkEntryState &state) {
                 }
                 // c'est pour verifier les informations de la couleur dans la ConsoleSink
                     //
-                    
+
                 //
-                
-                
+
+
                 const float32 dx = (float32)mm->GetDeltaX(), dy = (float32)mm->GetDeltaY();
                 switch (mode) {
                     case NkMode::Pan:
@@ -1743,9 +1744,9 @@ int nkmain(const NkEntryState &state) {
                     view.Reset();
                 nkgui::Separator(gui);
                 nkgui::Text(gui, "Crayon");*/
-                
+
                 //MA MODIFICATION PERSONNELLE 
-                
+
                 if (nkgui::Button(gui, "Origine (Debut)"))
                     view.Reset();
 
@@ -1756,11 +1757,12 @@ int nkmain(const NkEntryState &state) {
                     char hexLine[32];
                     char rgbLine[32];
 
-                    NkSnprintf(hexLine, sizeof(hexLine),
-                               "HEX : #%02X%02X%02X",
-                               (unsigned)pipetteR,
-                               (unsigned)pipetteG,
-                               (unsigned)pipetteB);
+                    char hexCode[8];
+                    nkref::ColorToHex(
+                        pipetteR, pipetteG, pipetteB,
+                        hexCode, sizeof(hexCode)
+                    );
+                    NkSnprintf(hexLine, sizeof(hexLine), "HEX : %s", hexCode);
 
                     NkSnprintf(rgbLine, sizeof(rgbLine),
                                "RGB : %u, %u, %u",
@@ -1770,29 +1772,28 @@ int nkmain(const NkEntryState &state) {
 
                     nkgui::Text(gui, hexLine);
                     nkgui::Text(gui, rgbLine);
-                    
+
                     //MODIFICATION  PERSONNELLE
                     if (nkgui::Button(gui, "Copier HEX")) {
                         char hexCode[8];
 
-                        NkSnprintf(hexCode, sizeof(hexCode),
-                                   "#%02X%02X%02X",
-                                   (unsigned)pipetteR,
-                                   (unsigned)pipetteG,
-                                   (unsigned)pipetteB);
+                        nkref::ColorToHex(
+                            pipetteR, pipetteG, pipetteB,
+                            hexCode, sizeof(hexCode)
+                        );
 
                         window.SetClipboardText(NkString(hexCode));
                         logger.Info("[NkRef] Code HEX copie : %s", hexCode);
                     }
-                    // c'est pour  que Le bouton  disponible uniquement lorsqu'une couleur aura été détectée.
-                    
+                    // c'est pour  que Le bouton soit disponible uniquement lorsqu'une couleur aura été détectée.
+
                 } else {
                     nkgui::Text(gui, "Survolez une image pour prelever une couleur.");
                 }
 
                 nkgui::Separator(gui);
                 nkgui::Text(gui, "Crayon");
-                
+
                 //C'est pour que lorsqu'on survole une image que s'affiche les informations des differentes couleurs sur lesquelle le curseur est placer
                 nkgui::Checkbox(gui, "Mode crayon (D)", penMode);
                 {

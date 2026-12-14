@@ -66,6 +66,7 @@
 #include "NkRef/NkRefView.h"
 #include "NkRef/NkRefBoard.h"
 #include "NkRef/NkRefFile.h"
+#include "NkRef/NkRefColor.h"
 
 // (01/12/2026) Plus aucune bibliothèque standard dans NkRef : le dépôt de départ du projet de décembre d'AN 2
 // impose « aucune bibliothèque standard, nulle part ». Les trois en-têtes d'avant, gardés pour mémoire :
@@ -1756,11 +1757,12 @@ int nkmain(const NkEntryState &state) {
                     char hexLine[32];
                     char rgbLine[32];
 
-                    NkSnprintf(hexLine, sizeof(hexLine),
-                               "HEX : #%02X%02X%02X",
-                               (unsigned)pipetteR,
-                               (unsigned)pipetteG,
-                               (unsigned)pipetteB);
+                    char hexCode[8];
+                    nkref::ColorToHex(
+                        pipetteR, pipetteG, pipetteB,
+                        hexCode, sizeof(hexCode)
+                    );
+                    NkSnprintf(hexLine, sizeof(hexLine), "HEX : %s", hexCode);
 
                     NkSnprintf(rgbLine, sizeof(rgbLine),
                                "RGB : %u, %u, %u",
@@ -1775,11 +1777,10 @@ int nkmain(const NkEntryState &state) {
                     if (nkgui::Button(gui, "Copier HEX")) {
                         char hexCode[8];
 
-                        NkSnprintf(hexCode, sizeof(hexCode),
-                                   "#%02X%02X%02X",
-                                   (unsigned)pipetteR,
-                                   (unsigned)pipetteG,
-                                   (unsigned)pipetteB);
+                        nkref::ColorToHex(
+                            pipetteR, pipetteG, pipetteB,
+                            hexCode, sizeof(hexCode)
+                        );
 
                         window.SetClipboardText(NkString(hexCode));
                         logger.Info("[NkRef] Code HEX copie : %s", hexCode);
