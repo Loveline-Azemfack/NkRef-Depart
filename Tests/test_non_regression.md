@@ -1,92 +1,91 @@
-# Test de non-régression 
+# Test de non-régression
 
 **Projet :** AN2-12 : Les codes exacts d'une couleur
 
 ## Objectif
 
-Vérifier que les fonctionnalités déjà présentes dans NkRef fonctionnent
-toujours après l'intégration de la pipette de couleur.
+Vérifier que les fonctionnalités déjà présentes dans NkRef fonctionnent toujours après l'intégration de la pipette de couleur et des corrections apportées.
 
 ## 1. Chargement des images
 
--   [x] Ouvrir NkRef.
--   [x] Charger une première image.
--   [x] Charger une deuxième image.
--   [x] Vérifier que les deux images s'affichent correctement.
+- [x] Ouvrir NkRef.
+- [x] Charger une première image.
+- [x] Charger une deuxième image.
+- [x] Vérifier que les deux images s'affichent correctement.
 
 **Résultat / observations :**
-Reussi !!!
+
+Test réussi.
 
 ## 2. Manipulation des images
 
--   [x] Déplacer une image.
--   [x] Agrandir une image.
--   [x] Réduire une image.
--   [x] Faire pivoter une image.
--   [x] Inverser horizontalement une image.
--   [x] Inverser verticalement une image.
+- [x] Déplacer une image.
+- [x] Agrandir une image.
+- [x] Réduire une image.
+- [x] Faire pivoter une image.
+- [x] Inverser horizontalement une image.
+- [x] Inverser verticalement une image.
 
 **Résultat / observations :**
 
-Test reussi !!!
+Test réussi.
 
 ## 3. Enregistrement et réouverture du tableau
 
--   [x] Enregistrer le tableau.
--   [x] Fermer NkRef.
--   [x] Relancer NkRef et ouvrir le tableau enregistré.
--   [x] Vérifier que les images sont toujours présentes.
--   [x] Vérifier que leurs positions et leurs transformations sont
-    conservées.
+- [x] Enregistrer le tableau.
+- [x] Fermer NkRef.
+- [x] Relancer NkRef et ouvrir le tableau enregistré.
+- [x] Vérifier que les images sont toujours présentes.
+- [x] Vérifier que leurs positions et leurs transformations sont conservées.
 
 **Résultat / observations :**
 
-Test reussi !!!
+Test réussi.
 
-## 4. Fonctionnalités graphiques
+## 4. Fonctionnalités graphiques et annulation
 
--   [x] Activer et désactiver la grille.
--   [x] Utiliser le crayon pour tracer un trait.
--   [x] Utiliser Ctrl+Z pour annuler le dernier trait.
--   [ ] Vérifier que l'annulation ne supprime pas une autre action par
-    erreur.
+- [x] Activer et désactiver la grille.
+- [x] Utiliser le crayon pour tracer plusieurs traits.
+- [x] Utiliser Ctrl + Z pour annuler le dernier trait.
+- [x] Vérifier que deux annulations successives suppriment uniquement les deux derniers traits.
+- [x] Utiliser le bouton « Annuler le dernier trait ».
+- [x] Vérifier que l'annulation ne supprime pas les images.
 
 **Résultat / observations :**
 
-Le 3e test n'a pas réussi car Ctrl + Z ne fonctionne pas. Le dernier test n'a donc pas pu être réalisé, car il dépend du bon fonctionnement de Ctrl + Z.
+Tests réussis. Le raccourci Ctrl + Z permet maintenant d'annuler le dernier trait dessiné. Deux annulations successives suppriment correctement les deux derniers traits. Le bouton « Annuler le dernier trait » fonctionne également. Les images restent intactes.
 
 ## 5. Pipette de couleur
 
--   [x] Placer le curseur sur une image.
--   [x] Vérifier que la couleur sous le curseur est détectée.
--   [x] Vérifier l'affichage du code HEX.
--   [x] Vérifier l'affichage des valeurs RGB.
--   [x] Copier le code HEX.
--   [x] Coller le code dans un éditeur de texte et vérifier qu'il
-    correspond à la couleur affichée.
--   [x] Déplacer le curseur hors de l'image et vérifier le comportement
-    de la pipette.
+- [x] Placer le curseur sur une image.
+- [x] Vérifier que la couleur sous le curseur est détectée.
+- [x] Vérifier l'affichage du code HEX.
+- [x] Vérifier l'affichage des valeurs RGB.
+- [x] Copier le code HEX.
+- [x] Coller le code dans un éditeur de texte et vérifier qu'il correspond à la couleur affichée.
+- [x] Déplacer le curseur hors de l'image et vérifier le comportement de la pipette.
 
 **Résultat / observations :**
 
-Tests reussis!! Lorsqu'on place le curseur sur l'image, et qu'on le deplace en continu, on remarque une variation du code HEX des couleurs
-en fonction des differentes positions du curseur.
+Tests réussis. Lorsqu'on place le curseur sur une image et qu'on le déplace en continu, le code HEX varie en fonction des différentes positions du curseur.
 
 ## 6. Bilan du test
 
-**Date du test :** 13/12/2026
+**Date du test initial :** 13/12/2026
 
-**Version de NkRef testée :** d.appVersion = "0.3.1"
+**Date de la vérification complémentaire :** 16/12/2026
 
-**Tests réussis :** 24
+**Version de NkRef testée :** 0.3.1
 
-**Tests échoués :** 1
+**Tests réussis :** 25
 
-**Tests non réalisés :** 1
+**Tests échoués :** 0
 
-**Anomalie constatée :** La commande Ctrl+Z ne permet pas actuellement d'annuler le dernier trait dessiné.
+**Tests non effectués :** 0
 
-**Conclusion :** Le fonctionnement de Ctrl+Z devra être implémenté ou corrigé ultérieurement.
+**Anomalie constatée :** Aucune anomalie restante concernant l'annulation des traits.
+
+**Conclusion :** Les fonctionnalités testées sont opérationnelles. Le raccourci Ctrl + Z et le bouton d'annulation permettent désormais de supprimer correctement le dernier trait dessiné sans affecter les images présentes sur le tableau.
 
 ### Test d'ouverture d'une ancienne planche
 
