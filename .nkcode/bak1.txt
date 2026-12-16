@@ -1550,7 +1550,11 @@ int nkmain(const NkEntryState &state) {
             if (auto *kp = ev->As<NkKeyPressEvent>()) {
                 const NkKey k = kp->GetKey();
                 const bool ctrl = kp->GetModifiers().ctrl;
-                if (k == NkKey::NK_DELETE) {
+
+                if (k == NkKey::NK_Z && ctrl) {
+                    board.UndoStroke();
+                    boardDirty = true;
+                } else if (k == NkKey::NK_DELETE) {
                     removeSelected();
                 } else if (k == NkKey::NK_X && board.HasSelection()) {
                     board.MirrorSelected(true);

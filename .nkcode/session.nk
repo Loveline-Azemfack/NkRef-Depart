@@ -1,8 +1,8 @@
 nksession/2
-active 12
+active 1
 ui 0 1
 F 16 13 0 0 0 D:/Projets/Rihen/NkRef-Depart/README.md
-F 0 0 0 0 17 D:/Projets/Rihen/NkRef-Depart/src/NkRef/main.cpp
+F 1556 51 0 0 16 D:/Projets/Rihen/NkRef-Depart/src/NkRef/main.cpp
 F 124 54 0 0 14 D:/Projets/Rihen/NkRef-Depart/docs/MANQUES.md
 F 79 40 0 0 0 D:/Projets/Rihen/NkRef-Depart/EQUIPE.md
 F 0 0 0 1 0 Tableau 1.nktableau
@@ -13,5 +13,5 @@ F 0 0 0 0 0 C:/Users/AZEMFACK GATSI/Pictures/Carte de polytech .png
 F 0 0 0 0 0 D:/Projets/Rihen/NkRef-Depart/journal/25P896.md
 F 0 0 0 0 0 D:/Projets/Rihen/NkRef-Depart/.gitignore
 F 0 0 0 0 0 D:/Projets/Rihen/NkRef-Depart/NkRef.jenga
-F 86 77 0 0 0 D:/Projets/Rihen/NkRef-Depart/Tests/test_non_regression.md
-F 0 0 0 0 0 D:/Projets/Rihen/NkRef-Depart/Tests/test_pipette.cpp
+F 14 35 0 0 0 D:/Projets/Rihen/NkRef-Depart/FORMAT.md
+F 60 56 0 0 0 D:/Projets/Rihen/NkRef-Depart/Tests/test_non_regression.md

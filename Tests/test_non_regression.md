@@ -47,13 +47,13 @@ Test reussi !!!
 
 -   [x] Activer et désactiver la grille.
 -   [x] Utiliser le crayon pour tracer un trait.
--   [ ] Utiliser Ctrl+Z pour annuler le dernier trait.
+-   [x] Utiliser Ctrl+Z pour annuler le dernier trait.
 -   [ ] Vérifier que l'annulation ne supprime pas une autre action par
     erreur.
 
 **Résultat / observations :**
 
-Les deux derniers non testés !!!
+Le 3e test n'a pas réussi car Ctrl + Z ne fonctionne pas. Le dernier test n'a donc pas pu être réalisé, car il dépend du bon fonctionnement de Ctrl + Z.
 
 ## 5. Pipette de couleur
 
@@ -80,8 +80,18 @@ en fonction des differentes positions du curseur.
 
 **Tests réussis :** 24
 
-**Tests échoués :** 2
+**Tests échoués :** 1
 
-**Anomalies constatées :** juste le ctrl+Z qui ne marche pas
+**Tests non réalisés :** 1
 
-**Conclusion :** Donc plus tard on implementera le fonctionnement du ctrl + Z
+**Anomalie constatée :** La commande Ctrl+Z ne permet pas actuellement d'annuler le dernier trait dessiné.
+
+**Conclusion :** Le fonctionnement de Ctrl+Z devra être implémenté ou corrigé ultérieurement.
+
+### Test d'ouverture d'une ancienne planche
+
+- **Fichier testé :** essaie.nkref
+- **Format :** NKRF v1
+- **Résultat :** Réussi.
+- **Observations :** L'ancienne planche s'ouvre correctement dans NkRef. Les deux images intégrées sont intactes et leurs positions et dimensions sont conservées.
+- **Conclusion :** La compatibilité avec cette ancienne planche est confirmée.
