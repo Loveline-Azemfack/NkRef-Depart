@@ -19,7 +19,7 @@
 #include "NKMath/NKMath.h"
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"
-#include <cstdio>
+#include "NkRef/NkRefColor.h"
 #include <cmath>
 
 namespace nkref {
@@ -55,15 +55,6 @@ namespace nkref {
             float32 widthWorld = 3.0f;                           ///< épaisseur en unités monde
             NkVector<NkVec2f> points;                           ///< polyligne monde
     };
-    
-    /// Une couleur enregistrée dans le nuancier.
-    struct NkRefColor {
-        NkString name;
-        nkentseu::uint8 r = 0;
-        nkentseu::uint8 g = 0;
-        nkentseu::uint8 b = 0;
-    };
-
     class NkRefBoard {
         public:
             NkVector<NkRefItem> items; ///< ordre = profondeur (dernier = dessus)
@@ -97,10 +88,14 @@ namespace nkref {
                     return NkString("");
 
                 char hex[8];
-                std::snprintf(hex, sizeof(hex), "#%02X%02X%02X",
-                              (unsigned)colors[index].r,
-                              (unsigned)colors[index].g,
-                              (unsigned)colors[index].b);
+
+                ColorToHex(
+                    colors[index].r,
+                    colors[index].g,
+                    colors[index].b,
+                    hex,
+                    sizeof(hex)
+                );
 
                 return NkString(hex);
             }
