@@ -55,6 +55,11 @@ namespace nkref {
             float32 widthWorld = 3.0f;                           ///< épaisseur en unités monde
             NkVector<NkVec2f> points;                           ///< polyligne monde
     };
+    struct NkRefColorAction {
+        bool wasAdded = false;
+        usize index = 0;
+        NkRefColor color;
+    };
     class NkRefBoard {
         public:
             NkVector<NkRefItem> items; ///< ordre = profondeur (dernier = dessus)
@@ -66,23 +71,74 @@ namespace nkref {
             
             // ── Nuancier de couleurs ───────────────────────────────────────
 
-            void AddColor(const NkString &name,
-                          nkentseu::uint8 r,
-                          nkentseu::uint8 g,
-                          nkentseu::uint8 b) {
-                NkRefColor color;
-                color.name = name;
-                color.r = r;
-                color.g = g;
-                color.b = b;
-                colors.PushBack(color);
+           void AddColor(const NkString &name,
+                         nkentseu::uint8 r,
+                         nkentseu::uint8 g,
+                         nkentseu::uint8 b) {
+               NkRefColor color;
+               color.name = name;
+               color.r = r;
+               color.g = g;
+               color.b = b;
+
+               colors.PushBack(color);
+
+               NkRefColorAction action;
+               action.wasAdded = true;
+               action.index = colors.Size() - 1;
+               action.color = color;
+
+               mColorUndo.PushBack(action);
+               mColorRedo.Clear();
+           }
+
+           void RemoveColor(usize index) {
+               if (index >= colors.Size())
+                   return;
+
+               NkRefColorAction action;
+               action.wasAdded = false;
+               action.index = index;
+               action.color = colors[index];
+
+               colors.RemoveAt(index);
+
+               mColorUndo.PushBack(action);
+               mColorRedo.Clear();
+           }
+            void UndoColor() {
+                if (mColorUndo.Empty())
+                    return;
+
+                NkRefColorAction action = mColorUndo[mColorUndo.Size() - 1];
+                mColorUndo.RemoveAt(mColorUndo.Size() - 1);
+
+                if (action.wasAdded) {
+                    if (action.index < colors.Size())
+                        colors.RemoveAt(action.index);
+                } else {
+                    colors.Insert(colors.Begin() + action.index, action.color);
+                }
+
+                mColorRedo.PushBack(action);
             }
 
-            void RemoveColor(usize index) {
-                if (index < colors.Size())
-                    colors.RemoveAt(index);
-            }
+            void RedoColor() {
+                if (mColorRedo.Empty())
+                    return;
 
+                NkRefColorAction action = mColorRedo[mColorRedo.Size() - 1];
+                mColorRedo.RemoveAt(mColorRedo.Size() - 1);
+
+                if (action.wasAdded) {
+                    colors.Insert(colors.Begin() + action.index, action.color);
+                } else {
+                    if (action.index < colors.Size())
+                        colors.RemoveAt(action.index);
+                }
+
+                mColorUndo.PushBack(action);
+            }
             NkString GetColorHex(usize index) const {
                 if (index >= colors.Size())
                     return NkString("");
@@ -435,7 +491,10 @@ namespace nkref {
             }
 
         private:
-            uint32 mNextId = 1;
+            NkVector<NkRefColorAction> mColorUndo;
+                NkVector<NkRefColorAction> mColorRedo;
+
+                uint32 mNextId = 1;
     };
 
 } // namespace nkref
