@@ -84,3 +84,21 @@ Un fichier dont la signature ou la version n'est pas reconnue est refusé.
 La version actuelle du format est NKRF v1.
 
 Les fichiers déjà enregistrés avec cette version doivent pouvoir être relus par l'application, sans perte des informations enregistrées.
+
+## 9. Décision concernant la version du format
+
+Après vérification du code source, la version du format reste NKRF v1.
+
+Cette décision est justifiée par les éléments suivants :
+
+- La structure binaire actuelle du fichier n'a pas été modifiée.
+- La signature du format reste NKRF.
+- Le numéro de version enregistré reste 1.
+- Le mécanisme de lecture accepte toujours uniquement les fichiers de version 1.
+- Les nouvelles fonctionnalités de gestion des couleurs et de calcul du contraste ne nécessitent pas, dans leur état actuel, de modifier la structure binaire du fichier.
+
+Il n'est donc pas nécessaire de créer une nouvelle version du format pour le moment.
+
+Une évolution vers NKRF v2 sera envisagée si de nouvelles données doivent être ajoutées à la structure des fichiers enregistrés.
+
+Toute future évolution devra préserver, autant que possible, la compatibilité avec les fichiers NKRF v1 déjà existants.

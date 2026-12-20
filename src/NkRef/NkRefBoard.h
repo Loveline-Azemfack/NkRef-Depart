@@ -19,6 +19,8 @@
 #include "NKMath/NKMath.h"
 #include "NKContainers/Sequential/NkVector.h"
 #include "NKContainers/String/NkString.h"
+#include "NkRef/NkRefColor.h"
+#include <cmath>
 
 namespace nkref {
 
@@ -53,14 +55,140 @@ namespace nkref {
             float32 widthWorld = 3.0f;                           ///< épaisseur en unités monde
             NkVector<NkVec2f> points;                           ///< polyligne monde
     };
-
+    
+    struct NkRefColorAction {
+        bool wasAdded = false;
+        usize index = 0;
+        NkRefColor color;
+    };
     class NkRefBoard {
         public:
             NkVector<NkRefItem> items; ///< ordre = profondeur (dernier = dessus)
             NkVector<NkRefStroke> strokes; ///< annotations crayon, par-dessus les images
-
+            NkVector<NkRefColor> colors;
             /// L'item ACTIF = celui qui porte les poignées (dernier sélectionné).
             int32 active = -1;
+            
+            
+            // ── Nuancier de couleurs ───────────────────────────────────────
+
+           void AddColor(const NkString &name,
+                         nkentseu::uint8 r,
+                         nkentseu::uint8 g,
+                         nkentseu::uint8 b) {
+               NkRefColor color;
+               color.name = name;
+               color.r = r;
+               color.g = g;
+               color.b = b;
+
+               colors.PushBack(color);
+
+               NkRefColorAction action;
+               action.wasAdded = true;
+               action.index = colors.Size() - 1;
+               action.color = color;
+
+               mColorUndo.PushBack(action);
+               mColorRedo.Clear();
+           }
+
+           void RemoveColor(usize index) {
+               if (index >= colors.Size())
+                   return;
+
+               NkRefColorAction action;
+               action.wasAdded = false;
+               action.index = index;
+               action.color = colors[index];
+
+               colors.RemoveAt(index);
+
+               mColorUndo.PushBack(action);
+               mColorRedo.Clear();
+           }
+            void UndoColor() {
+                if (mColorUndo.Empty())
+                    return;
+
+                NkRefColorAction action = mColorUndo[mColorUndo.Size() - 1];
+                mColorUndo.RemoveAt(mColorUndo.Size() - 1);
+
+                if (action.wasAdded) {
+                    if (action.index < colors.Size())
+                        colors.RemoveAt(action.index);
+                } else {
+                    colors.Insert(colors.Begin() + action.index, action.color);
+                }
+
+                mColorRedo.PushBack(action);
+            }
+
+            void RedoColor() {
+                if (mColorRedo.Empty())
+                    return;
+
+                NkRefColorAction action = mColorRedo[mColorRedo.Size() - 1];
+                mColorRedo.RemoveAt(mColorRedo.Size() - 1);
+
+                if (action.wasAdded) {
+                    colors.Insert(colors.Begin() + action.index, action.color);
+                } else {
+                    if (action.index < colors.Size())
+                        colors.RemoveAt(action.index);
+                }
+
+                mColorUndo.PushBack(action);
+            }
+            NkString GetColorHex(usize index) const {
+                if (index >= colors.Size())
+                    return NkString("");
+
+                char hex[8];
+
+                ColorToHex(
+                    colors[index].r,
+                    colors[index].g,
+                    colors[index].b,
+                    hex,
+                    sizeof(hex)
+                );
+
+                return NkString(hex);
+            }
+
+            static float32 ContrastRatio(const NkRefColor &a,
+                                          const NkRefColor &b) {
+                const auto luminance = [](const NkRefColor &color) -> float32 {
+                    const float32 components[3] = {
+                        color.r / 255.0f,
+                        color.g / 255.0f,
+                        color.b / 255.0f
+                    };
+
+                    float32 values[3];
+
+                    for (int i = 0; i < 3; ++i) {
+                        values[i] = components[i] <= 0.04045f
+                            ? components[i] / 12.92f
+                            : (float32)std::pow(
+                                  (components[i] + 0.055f) / 1.055f,
+                                  2.4f);
+                    }
+
+                    return 0.2126f * values[0]
+                         + 0.7152f * values[1]
+                         + 0.0722f * values[2];
+                };
+
+                const float32 la = luminance(a);
+                const float32 lb = luminance(b);
+
+                const float32 lighter = la > lb ? la : lb;
+                const float32 darker = la > lb ? lb : la;
+
+                return (lighter + 0.05f) / (darker + 0.05f);
+            }
 
             uint32 AddItem(const NkVec2f &worldPos, uint32 texW, uint32 texH, const NkString &sourcePath) {
                 NkRefItem it;
@@ -218,7 +346,6 @@ namespace nkref {
                 active = other;
                 return swappedWith;
             }
-
             // ── « Pack » : rangement compact (le rituel PureRef, Ctrl+P) ────
             // V1 en ÉTAGÈRES : AABB de chaque item (rotation comprise), tri par
             // hauteur décroissante, remplissage ligne par ligne vers une rangée
@@ -365,7 +492,10 @@ namespace nkref {
             }
 
         private:
-            uint32 mNextId = 1;
+            NkVector<NkRefColorAction> mColorUndo;
+                NkVector<NkRefColorAction> mColorRedo;
+
+                uint32 mNextId = 1;
     };
 
 } // namespace nkref

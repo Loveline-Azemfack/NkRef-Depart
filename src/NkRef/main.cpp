@@ -1291,21 +1291,7 @@ int nkmain(const NkEntryState &state) {
     bool pipetteColorFound = false;
     // Se sont déclarer les variables qui vont conserver la couleur récupérée par la pipette.
 
-    //MA MODIFICATION PERSONNELLE 
-    auto pipetteHex = [&]() -> NkString {
-        char buffer[8];
-        std::snprintf(
-            buffer,
-            sizeof(buffer),
-            "#%02X%02X%02X",
-            (unsigned)pipetteR,
-            (unsigned)pipetteG,
-            (unsigned)pipetteB
-        );
-        return NkString(buffer);
-    };
-    //
-
+    //MA MODIFICATION PERSONNELLE
     while (running && window.IsOpen()) {
         const float32 dt = clock.Tick().delta;
         const bool spaceDown = events.GetInputState().keyboard.IsKeyPressed(NkKey::NK_SPACE);
@@ -1550,9 +1536,14 @@ int nkmain(const NkEntryState &state) {
             if (auto *kp = ev->As<NkKeyPressEvent>()) {
                 const NkKey k = kp->GetKey();
                 const bool ctrl = kp->GetModifiers().ctrl;
-
-                if (k == NkKey::NK_Z && ctrl) {
+                if (k == NkKey::NK_Z && ctrl && kp->GetModifiers().shift) {
+                    board.UndoColor();
+                    boardDirty = true;
+                } else if (k == NkKey::NK_Z && ctrl) {
                     board.UndoStroke();
+                    boardDirty = true;
+                } else if (k == NkKey::NK_Y && ctrl) {
+                    board.RedoColor();
                     boardDirty = true;
                 } else if (k == NkKey::NK_DELETE) {
                     removeSelected();
@@ -1749,7 +1740,7 @@ int nkmain(const NkEntryState &state) {
                 nkgui::Separator(gui);
                 nkgui::Text(gui, "Crayon");*/
 
-                //MA MODIFICATION PERSONNELLE 
+                //MA MODIFICATION PERSONNELLE
 
                 if (nkgui::Button(gui, "Origine (Debut)"))
                     view.Reset();
