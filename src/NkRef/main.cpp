@@ -1324,11 +1324,11 @@ int nkmain(const NkEntryState &state) {
                 // NKGui reçoit TOUJOURS l'état souris (il ne réagit que survolé).
                 gui.input.mousePos = {px, py};
                 if (mb->IsLeft())
-                    gui.input.mouseDown[0] = true;
+                    gui.input.AddMouseButtonEvent(0, true);
                 if (mb->IsRight())
-                    gui.input.mouseDown[1] = true;
+                    gui.input.AddMouseButtonEvent(1, true);
                 if (mb->IsMiddle())
-                    gui.input.mouseDown[2] = true;
+                    gui.input.AddMouseButtonEvent(2, true);
                 gui.input.ctrlDown = mb->GetModifiers().ctrl;
                 gui.input.shiftDown = mb->GetModifiers().shift;
                 if (mb->IsRight() && !overUi(px, py, vp)) {
@@ -1436,11 +1436,11 @@ int nkmain(const NkEntryState &state) {
 
             if (auto *mr = ev->As<NkMouseButtonReleaseEvent>()) {
                 if (mr->IsLeft())
-                    gui.input.mouseDown[0] = false;
+                    gui.input.AddMouseButtonEvent(0, false);
                 if (mr->IsRight())
-                    gui.input.mouseDown[1] = false;
+                    gui.input.AddMouseButtonEvent(1, false);
                 if (mr->IsMiddle())
-                    gui.input.mouseDown[2] = false;
+                    gui.input.AddMouseButtonEvent(2, false);
                 // Fin d'un geste qui MODIFIE la planche → étoile du titre.
                 if (mr->IsLeft() && (mode == NkMode::DragItems || mode == NkMode::ScaleCorner ||
                                      mode == NkMode::Rotate || mode == NkMode::Draw))
