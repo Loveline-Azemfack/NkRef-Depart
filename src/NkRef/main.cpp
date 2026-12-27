@@ -1107,6 +1107,15 @@ int nkmain(const NkEntryState &state) {
     };
     loadRecents();
 
+    // Chemin de la sauvegarde de recuperation.
+    NkPath recoveryDir = NkDirectory::GetAppDataDirectory() / "NkRef";
+    NkPath recoveryPath = recoveryDir / "nkref_recovery.nkref";
+    NkString recoveryFile = recoveryPath.ToString();
+
+    // Indique qu'une recuperation attend une sauvegarde definitive.
+    bool recoveryRestoredThisSession = false;
+
+
     // Enregistre la planche à `path`. Sérialisation DÉTERMINISTE : deux
     // enregistrements de la même planche = mêmes octets (test de round-trip).
     auto saveBoardTo = [&](const NkString &path) -> bool {
@@ -1130,6 +1139,18 @@ int nkmain(const NkEntryState &state) {
         boardPath = path;
         boardDirty = false;
         titleCooldown = 0;
+
+        // La recuperation n'est supprimee qu'apres une sauvegarde definitive reussie.
+        if (recoveryRestoredThisSession) {
+            NkFile::Delete(recoveryFile.CStr());
+
+            if (!NkFile::Exists(recoveryFile.CStr())) {
+                recoveryRestoredThisSession = false;
+                NkPrintfSortie("[NkRef] sauvegarde de recuperation nettoyee\n");
+            } else {
+                logger.Warn("[NkRef] impossible de supprimer la sauvegarde de recuperation");
+            }
+        }
         addRecent(path);
         NkPrintfSortie("[NkRef] planche enregistree -> %s (%u octets)\n", path.CStr(), (unsigned)out.Size());
         return true;
@@ -1223,6 +1244,54 @@ int nkmain(const NkEntryState &state) {
         return true;
     };
 
+    // ============================================================
+// RECUPERATION AUTOMATIQUE
+// ============================================================
+
+
+float32 recoveryElapsed = 0.0f;
+bool recoveryPrompt = NkFile::Exists(recoveryFile.CStr());
+
+bool recoveryCreatedThisSession = false;
+
+
+
+// Enregistre une copie de secours sans modifier la planche originale.
+auto saveRecovery = [&]() -> bool {
+    if (!NkDirectory::CreateRecursive(recoveryDir)) {
+        logger.Warn("[NkRef] impossible de creer le dossier de recuperation");
+        return false;
+    }
+
+    NkVector<uint8> out;
+    NkVector<nkref::NkRefFileImage> imgs;
+
+    for (usize i = 0; i < sources.Size(); ++i) {
+        nkref::NkRefFileImage im;
+        im.data = sources[i].Data();
+        im.size = sources[i].Size();
+        imgs.PushBack(im);
+    }
+
+    nkref::NkRefSerialize(out, board, imgs.Data(), view, darkTheme, showGrid);
+
+    NkVector<nk_uint8> bytes;
+    bytes.Resize(out.Size());
+
+    for (usize i = 0; i < out.Size(); ++i)
+        bytes[i] = out[i];
+
+    if (!NkFile::WriteAllBytes(recoveryFile.CStr(), bytes)) {
+        logger.Warn("[NkRef] echec de la sauvegarde de recuperation");
+        return false;
+    }
+
+    recoveryCreatedThisSession = true;
+NkPrintfSortie("[NkRef] copie de recuperation enregistree\n");
+    return true;
+};
+
+
     // (20/11/2026) Un fichier depose est-il une PLANCHE (.nkref, casse quelconque) ? Elle s'ouvre alors par
     // openBoardFrom, la porte de Ctrl+O. Contre-epreuve : NK_NKREF_MUTATION=depot-planche-comme-image (l'etat
     // d'avant : tout fichier depose va au decodeur d'images).
@@ -1294,6 +1363,20 @@ int nkmain(const NkEntryState &state) {
     //MA MODIFICATION PERSONNELLE
     while (running && window.IsOpen()) {
         const float32 dt = clock.Tick().delta;
+
+// Sauvegarde automatique de recuperation toutes les 5 secondes
+if (boardDirty) {
+    recoveryElapsed += dt;
+
+    if (recoveryElapsed >= 5.0f) {
+        if (saveRecovery())
+            recoveryElapsed = 0.0f;
+    }
+} else {
+    recoveryElapsed = 0.0f;
+}
+
+
         const bool spaceDown = events.GetInputState().keyboard.IsKeyPressed(NkKey::NK_SPACE);
         const math::NkVec2u szNow = target.GetSize();
         const math::NkVec2f vp{(float32)szNow.x, (float32)szNow.y};
@@ -2109,6 +2192,74 @@ int nkmain(const NkEntryState &state) {
             }
         }
 
+// ============================================================
+// PROPOSITION DE RECUPERATION AU DEMARRAGE
+// ============================================================
+
+if (recoveryPrompt && hasGui) {
+    bool recoveryWindowOpen = true;
+
+    nkgui::SetNextWindowSize(gui, 430.0f, 190.0f);
+
+    if (nkgui::Begin(gui, "Recuperation de NkRef",
+                     &recoveryWindowOpen,
+                     nkgui::NkGuiWindowFlags::NoCollapse)) {
+
+        nkgui::Text(gui,
+                    "Une sauvegarde de recuperation a ete trouvee.");
+
+        nkgui::Text(gui,
+                    "Voulez-vous restaurer votre derniere planche ?");
+
+        nkgui::Separator(gui);
+
+        if (nkgui::Button(gui, "Recuperer")) {
+            uint32 previousFailures = loadFailCount;
+
+            if (openBoardFrom(recoveryFile)) {
+                // Ne pas effacer une copie si une image est illisible.
+                if (loadFailCount == previousFailures) {
+    // Conserver la recuperation jusqu'a la sauvegarde definitive.
+    recoveryRestoredThisSession = true;
+
+    // La copie restauree ne doit jamais remplacer l'original.
+    boardPath = NkString();
+    boardDirty = true;
+
+                    NkPrintfSortie(
+                        "[NkRef] planche recuperee. Utilisez Enregistrer sous.\n");
+                } else {
+                    boardDirty = true;
+                    logger.Warn(
+                        "[NkRef] recuperation incomplete : copie conservee");
+                }
+
+                recoveryPrompt = false;
+            }
+        }
+
+        gui.SameLine();
+
+        if (nkgui::Button(gui, "Ignorer")) {
+            recoveryPrompt = false;
+        }
+
+        gui.SameLine();
+
+        if (nkgui::Button(gui, "Supprimer")) {
+            NkFile::Delete(recoveryFile.CStr());
+            recoveryPrompt = false;
+        }
+    }
+
+    nkgui::EndWindow(gui);
+
+    if (!recoveryWindowOpen)
+        recoveryPrompt = false;
+}
+
+
+
         gui.EndFrame();
 
         // ── Rendu : fond + grille + images + sélection, en espace écran ─────
@@ -2479,6 +2630,15 @@ int nkmain(const NkEntryState &state) {
 
         NkChrono::Sleep(8.0);
     }
+
+// Supprimer la recuperation uniquement si le travail est enregistre
+// et qu'aucune restauration n'attend encore une sauvegarde definitive.
+if (recoveryCreatedThisSession &&
+    !boardDirty &&
+    !recoveryRestoredThisSession) {
+    NkFile::Delete(recoveryFile.CStr());
+}
+
 
     // Libération des textures AVANT la mort du contexte GL (target vit encore).
     for (usize i = 0; i < textures.Size(); ++i)
