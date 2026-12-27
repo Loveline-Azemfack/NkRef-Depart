@@ -120,6 +120,8 @@ try {
         "-Wextra",
         "-pedantic",
         "-I",
+        ".",
+        "-I",
         ".\src",
         "-I",
         "$KitPath\include",

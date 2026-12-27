@@ -5,7 +5,37 @@
  * Responsable : Membre 1
  *
  * OBJECTIF :
- * Verifier la conversion des couleurs RGB en code HEX.
+ * Verifier le fonctionnement de la pipette de couleur.
+ *
+ * TESTS MANUELS :
+ *
+ * TEST 1 : Prelevement d'une couleur
+ * Placer le curseur sur un pixel d'une image.
+ * Resultat attendu : la couleur sous le curseur est recuperee.
+ *
+ * TEST 2 : Affichage HEX et RGB
+ * Prelever une couleur sur une image.
+ * Resultat attendu : les valeurs HEX et RGB sont affichees.
+ *
+ * TEST 3 : Copie du code HEX
+ * Cliquer sur le bouton Copier HEX.
+ * Resultat attendu : le code est copie dans le presse-papiers.
+ *
+ * TEST 4 : Deplacement hors de l'image
+ * Deplacer le curseur dans une zone vide.
+ * Resultat attendu : aucune nouvelle couleur n'est detectee.
+ *
+ * TEST 5 : Images transformees
+ * Redimensionner, faire pivoter et inverser une image.
+ * Resultat attendu : la pipette recupere le pixel vise.
+ *
+ * TEST 6 : Non-regression
+ * Importer plusieurs images, les deplacer, les redimensionner,
+ * puis enregistrer et rouvrir une planche.
+ * Resultat attendu : les fonctionnalites existantes fonctionnent.
+ *
+ * TESTS AUTOMATIQUES :
+ * Verifier les conversions RGB vers HEX.
  */
 
 #include "NkRef/NkRefColor.h"

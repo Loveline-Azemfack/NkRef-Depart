@@ -87,10 +87,32 @@ Tests réussis. Lorsqu'on place le curseur sur une image et qu'on le déplace en
 
 **Conclusion :** Les fonctionnalités testées sont opérationnelles. Le raccourci Ctrl + Z et le bouton d'annulation permettent désormais de supprimer correctement le dernier trait dessiné sans affecter les images présentes sur le tableau.
 
-### Test d'ouverture d'une ancienne planche
+### Test de compatibilité avec une ancienne version
 
-- **Fichier testé :** essaie.nkref
-- **Format :** NKRF v1
-- **Résultat :** Réussi.
-- **Observations :** L'ancienne planche s'ouvre correctement dans NkRef. Les deux images intégrées sont intactes et leurs positions et dimensions sont conservées.
-- **Conclusion :** La compatibilité avec cette ancienne planche est confirmée.
+**Objectif :** Vérifier qu'une planche enregistrée avec la version originale de NkRef peut être ouverte avec la version actuelle.
+
+**Fichier de référence :** `Tests/fixtures/ancienne_planche.nkref`
+
+**Taille du fichier :** 810 octets.
+
+**Version ayant créé la planche :** Version originale du dépôt, commit `74a5b9e`.
+
+**Format :** NKRF v1.
+
+**Version actuelle testée :** NkRef 0.3.1.
+
+**Kit utilisé pour la compilation :** NKCanvasReseau 1.1.0.
+
+**Procédure :**
+1. Compiler la version actuelle de NkRef.
+2. Charger automatiquement `ancienne_planche.nkref`.
+3. Vérifier la confirmation d'ouverture dans la sortie du programme.
+4. Vérifier que le programme se termine normalement.
+
+**Résultat :** Réussi.
+
+**Observation :** Le programme affiche :
+
+`[NkRef] planche ouverte <- .../ancienne_planche.nkref (1 images)`
+
+**Conclusion :** La version actuelle de NkRef parvient à ouvrir une planche enregistrée avec le code de la version originale. La compatibilité du format NKRF v1 est confirmée par un test reproductible.

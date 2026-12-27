@@ -1,4 +1,4 @@
-#include "../src/NkRef/NkRefBoard.h"
+#include "src/NkRef/NkRefBoard.h"
 #include <cstdio>
 
 using namespace nkref;

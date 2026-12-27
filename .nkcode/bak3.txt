@@ -15,10 +15,40 @@ L'équipe est composée de deux membres :
 - Dépôt de l'équipe : `Loveline-Azemfack/NkRef-Depart`
 - Branche principale : `main`
 
-## 3. Répartition des fonctionnalités
+## 3. Répartition des fonctionnalités et responsabilités
 
-À partir des besoins identifiés lors des observations des artistes et des essais réalisés sur NkRef, les responsabilités sont réparties comme suit :
+### Membre 1 : AZEMFACK GATSI PRINCESSE LOVELINE
 
+**Fonctionnalité : Pipette de couleur**
+
+Responsabilités :
+- Prélever la couleur exacte d'un pixel dans une image.
+- Afficher le code HEX de la couleur sélectionnée.
+- Afficher les composantes RVB (rouge, vert, bleu).
+- Permettre de copier le code HEX dans le presse-papiers.
+- Réaliser les tests de conversion RGB vers HEX.
+
+**Responsabilité sur le module commun `NkRefColor.h` :**
+- Assurer la maintenance du fichier commun de représentation des couleurs.
+- Maintenir la fonction `ColorToHex()` permettant de convertir les composantes RGB en code HEX.
+- Coordonner les modifications du module commun avec la responsable du nuancier.
+
+### Membre 2 : SEUMEN TCHAPOYA MARILEE EMMANUELLE
+
+**Fonctionnalité : Nuancier et comparaison du contraste**
+
+Responsabilités :
+- Développer la structure `NkRefColor` utilisée pour représenter les couleurs enregistrées.
+- Permettre d'enregistrer des couleurs dans un nuancier.
+- Permettre d'attribuer un nom à chaque couleur.
+- Afficher le code HEX des couleurs enregistrées en utilisant `ColorToHex()`.
+- Permettre de supprimer une couleur du nuancier.
+- Permettre de comparer deux couleurs et d'afficher leur contraste.
+- Gérer les opérations d'annulation et de rétablissement liées au nuancier.
+
+**Règle de collaboration sur le module commun :**
+
+Le fichier `NkRefColor.h` est maintenu par le membre 1. Le membre 2 contribue à son évolution pour les besoins du nuancier, notamment avec la structure `NkRefColor`, mais ne développe pas une seconde version indépendante du fichier. Toute modification est coordonnée entre les deux membres.
 ### Membre 1 : AZEMFACK GATSI PRINCESSE LOVELINE
 
 **Fonctionnalité : Pipette de couleur**
