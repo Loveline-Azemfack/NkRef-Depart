@@ -106,50 +106,56 @@ try {
 
     $SystemLibraries += $VulkanLibrary
 
-    # Fichiers et arguments de compilation.
-    $TestSource = ".\tests\test_nuancier.cpp"
-    $TestExecutable = ".\tests\test_nuancier.exe"
-
-    if (-not (Test-Path $TestSource)) {
-        throw "Fichier de test introuvable : $TestSource"
-    }
-
-    $CompilerArguments = @(
-        "-std=c++17",
-        "-Wall",
-        "-Wextra",
-        "-pedantic",
-        "-I",
-        ".\src",
-        "-I",
-        "$KitPath\include",
-        $TestSource
-    ) + $Libraries + $SystemLibraries + @(
-        "-o",
-        $TestExecutable
+    # Fichiers de tests.
+    $TestSources = @(
+        ".\tests\test_nuancier.cpp",
+        ".\tests\test_sauvegarde.cpp"
     )
 
-    # Compiler les tests.
-    Write-Host ""
-    Write-Host "Etape 1 : Compilation..." -ForegroundColor Yellow
+    # Compiler et exécuter chaque test.
+    foreach ($TestSource in $TestSources) {
 
-    & $Compiler.Source @CompilerArguments
+        $TestExecutable = [System.IO.Path]::ChangeExtension($TestSource, ".exe")
 
-    if ($LASTEXITCODE -ne 0) {
-        throw "La compilation a échoué."
-    }
+        if (-not (Test-Path $TestSource)) {
+            throw "Fichier de test introuvable : $TestSource"
+        }
 
-    Write-Host "Compilation réussie." -ForegroundColor Green
+        $CompilerArguments = @(
+            "-std=c++17",
+            "-Wall",
+            "-Wextra",
+            "-pedantic",
+            "-I",
+            ".\src",
+            "-I",
+            "$KitPath\include",
+            $TestSource
+        ) + $Libraries + $SystemLibraries + @(
+            "-o",
+            $TestExecutable
+        )
 
-    # Exécuter les tests.
-    Write-Host ""
-    Write-Host "Etape 2 : Execution des tests..." -ForegroundColor Yellow
-    Write-Host ""
+        Write-Host ""
+        Write-Host "Compilation de $TestSource..." -ForegroundColor Yellow
 
-    & $TestExecutable
+        & $Compiler.Source @CompilerArguments
 
-    if ($LASTEXITCODE -ne 0) {
-        throw "Certains tests ont échoué."
+        if ($LASTEXITCODE -ne 0) {
+            throw "La compilation a échoué : $TestSource"
+        }
+
+        Write-Host "Compilation réussie." -ForegroundColor Green
+
+        Write-Host "Exécution de $TestExecutable..." -ForegroundColor Yellow
+
+        & $TestExecutable
+
+        if ($LASTEXITCODE -ne 0) {
+            throw "Le test a échoué : $TestSource"
+        }
+
+        Write-Host "Test réussi : $TestSource" -ForegroundColor Green
     }
 
     Write-Host ""

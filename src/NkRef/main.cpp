@@ -1077,6 +1077,7 @@ int nkmain(const NkEntryState &state) {
         sources.Clear();
         board.items.Clear();
         board.strokes.Clear();
+        board.colors.Clear();
         board.active = -1;
     };
 
@@ -1084,6 +1085,7 @@ int nkmain(const NkEntryState &state) {
         NkVector<nk_uint8> bytes = NkFile::ReadAllBytes(path.CStr());
         NkVector<nkref::NkRefLoadedItem> items;
         NkVector<nkref::NkRefStroke> strokes;
+        NkVector<nkref::NkRefColor> loadedColors;
         nkref::NkRefView loadedView;
         bool loadedDark = darkTheme;
         bool loadedGrid = showGrid;
@@ -1099,7 +1101,7 @@ int nkmain(const NkEntryState &state) {
             return false; // la planche courante n'est PAS touchée
         }
         if (!nkref::NkRefDeserialize(bytes.Data(), (usize)bytes.Size(), items, strokes, loadedView, loadedDark,
-                                     loadedGrid)) {
+                                     loadedGrid, loadedColors)) {
             logger.Warn("[NkRef] ce fichier n'est pas une planche NkRef : %s", path.CStr());
             NkSnprintf(loadFailWhy, sizeof(loadFailWhy), "pas une planche");
             ++loadFailCount;
@@ -1130,6 +1132,7 @@ int nkmain(const NkEntryState &state) {
             sources.PushBack(traits::NkMove(li.src));
         }
         board.strokes = traits::NkMove(strokes);
+        board.colors = traits::NkMove(loadedColors);
         view = loadedView;
         showGrid = loadedGrid;
         if (loadedDark != darkTheme) {
