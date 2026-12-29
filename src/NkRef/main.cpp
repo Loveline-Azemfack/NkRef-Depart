@@ -651,6 +651,13 @@ int nkmain(const NkEntryState &state) {
     bool penMode = false;
     uint8 penR = 247, penG = 154, penB = 40; // orange Rihen par défaut
     float32 penWidthPx = 4.0f;
+    // Nuancier : formulaire de création d'une couleur.
+    char colorName[64] = "";
+    float32 paletteColor[4] = {1.0f, 0.0f, 0.0f, 1.0f};
+
+    // Indices des deux couleurs choisies pour la comparaison.
+    int32 contrastColorA = -1;
+    int32 contrastColorB = -1;
     // Menu clic droit + fenêtre Réglages — la STRUCTURE PureRef (menu du
     // canevas, Réglages à onglets Préférences/Couleurs/Raccourcis) avec NOS
     // propriétés dedans (demande Rihen, captures des Settings PureRef en
@@ -1220,6 +1227,13 @@ int nkmain(const NkEntryState &state) {
                 demandeFermeture = true;
                 break;
             }
+            // Transmission des caractères saisis à NKGui (Unicode).
+            if (auto *textInput = ev->As<NkTextInputEvent>()) {
+                if (textInput->IsPrintable()) {
+                    gui.input.PushChar(textInput->GetCodepoint());
+                }
+                continue;
+            }
 
             if (auto *mw = ev->As<NkMouseWheelVerticalEvent>()) {
                 const float32 wx = (float32)mw->GetX(), wy = (float32)mw->GetY();
@@ -1626,12 +1640,78 @@ int nkmain(const NkEntryState &state) {
                     board.Pack(16.0f);
                     boardDirty = true;
                 }
+                
                 if (nkgui::Button(gui, "Origine (Debut)"))
                     view.Reset();
+
+                if (nkgui::CollapsingHeader(gui, "Nuancier et contraste")) {
+                    nkgui::Text(gui, "Ajouter une couleur");
+                    nkgui::InputText(gui, "Nom", colorName, (int32)sizeof(colorName));
+                    nkgui::ColorEdit4(gui, "Couleur", paletteColor);
+
+                    if (nkgui::Button(gui, "Enregistrer couleur")) {
+                        if (colorName[0] != '\0') {
+                            const uint8 r = (uint8)(paletteColor[0] * 255.0f + 0.5f);
+                            const uint8 g = (uint8)(paletteColor[1] * 255.0f + 0.5f);
+                            const uint8 b = (uint8)(paletteColor[2] * 255.0f + 0.5f);
+
+                            board.AddColor(NkString(colorName), r, g, b);
+                            boardDirty = true;
+                            colorName[0] = '\0';
+                        }
+                    }
+
+                    nkgui::Separator(gui);
+                    nkgui::Text(gui, "Couleurs enregistrees");
+
+                    for (usize i = 0; i < board.colors.Size(); ++i) {
+                        char line[128];
+                        NkSnprintf(line, sizeof(line), "%s - %s",
+                                   board.colors[i].name.CStr(),
+                                   board.GetColorHex(i).CStr());
+                        nkgui::Text(gui, line);
+
+                        char buttonA[32];
+                        char buttonB[32];
+                        char buttonRemove[32];
+
+                        NkSnprintf(buttonA, sizeof(buttonA), "Choisir A %d", (int)(i + 1));
+                        NkSnprintf(buttonB, sizeof(buttonB), "Choisir B %d", (int)(i + 1));
+                        NkSnprintf(buttonRemove, sizeof(buttonRemove), "Supprimer %d", (int)(i + 1));
+
+                        if (nkgui::Button(gui, buttonA))
+                            contrastColorA = (int32)i;
+
+                        if (nkgui::Button(gui, buttonB))
+                            contrastColorB = (int32)i;
+
+                        if (nkgui::Button(gui, buttonRemove)) {
+                            board.RemoveColor(i);
+                            boardDirty = true;
+                            contrastColorA = -1;
+                            contrastColorB = -1;
+                            break;
+                        }
+                    }
+
+                    if (contrastColorA >= 0 && contrastColorB >= 0 &&
+                        contrastColorA < (int32)board.colors.Size() &&
+                        contrastColorB < (int32)board.colors.Size()) {
+
+                        const float32 ratio = nkref::NkRefBoard::ContrastRatio(
+                            board.colors[(usize)contrastColorA],
+                            board.colors[(usize)contrastColorB]);
+
+                        char ratioLine[64];
+                        NkSnprintf(ratioLine, sizeof(ratioLine),
+                                   "Contraste : %.2f:1", (double)ratio);
+                        nkgui::Text(gui, ratioLine);
+                    }
+                }
+
                 nkgui::Separator(gui);
                 nkgui::Text(gui, "Crayon");
-                nkgui::Checkbox(gui, "Mode crayon (D)", penMode);
-                {
+
                     // Palette : la couleur ACTIVE est marquée [x]. Des pastilles
                     // colorées viendront quand NKGui saura teinter un bouton.
                     struct PenColor {
@@ -1654,7 +1734,6 @@ int nkmain(const NkEntryState &state) {
                             penMode = true; // choisir une couleur = vouloir dessiner
                         }
                     }
-                }
                 nkgui::SliderFloat(gui, "Epaisseur", penWidthPx, 1.0f, 24.0f);
                 if (nkgui::Button(gui, "Annuler le dernier trait")) {
                     board.UndoStroke();
